@@ -554,13 +554,6 @@ const ui = {
       : s.stopwatch ? `Giri ${engine.laps.length}` : '';
     $('#t-label').textContent = s.label;
     $('#t-label').classList.toggle('long', s.label.length > 11);
-    // circuito plank: disegno dell'esercizio in corso (o del prossimo, durante preparazione e recupero)
-    const exIdx = engine.mode === 'plank' ? (s.ex !== undefined ? s.ex : ((engine.segs.slice(engine.idx).find(x => x.ex !== undefined) || {}).ex)) : undefined;
-    el.classList.toggle('has-ill', exIdx !== undefined && !!window.__circIll);
-    if (exIdx !== undefined && window.__circIll) {
-      const ill = $('#t-ill');
-      if (ill.dataset.ex !== String(exIdx)) { ill.dataset.ex = String(exIdx); ill.innerHTML = window.__circIll('plank', exIdx); }
-    }
     const clockTxt = (s.forTime || s.stopwatch) ? fmtElapsed(engine.segMs / 1000) : fmtClock((s.dur * 1000 - engine.segMs) / 1000);
     $('#t-time').textContent = clockTxt;
     $('#t-time').classList.toggle('long', clockTxt.length > 4);

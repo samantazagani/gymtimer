@@ -263,31 +263,10 @@ body[data-mode="plank"] #done { --tbg: #042f3a; }
 .circ-intro { color: var(--muted); font-size: .88rem; line-height: 1.55; margin: 0 0 14px; }
 .circ-fields { margin: 0 0 6px; }
 .ex-list { list-style: none; margin: 14px 0 0; padding: 0; counter-reset: ex; }
-.ex-item { display: flex; gap: 14px; align-items: center; background: var(--card); border: 1px solid var(--line-soft); border-radius: 20px; padding: 10px 14px 10px 10px; margin-bottom: 10px; }
-.ex-ill { flex: none; width: 118px; height: 78px; border-radius: 14px; background: #0e0e11; display: flex; align-items: center; justify-content: center; color: #67e8f9; }
+.ex-item { background: var(--card); border: 1px solid var(--line-soft); border-radius: 20px; padding: 14px 16px; margin-bottom: 10px; }
 .ex-txt { min-width: 0; }
 .ex-txt b { display: block; font-weight: 600; font-size: .98rem; line-height: 1.25; }
 .ex-txt b i { font-style: normal; color: var(--faint); font-family: var(--num); margin-right: 8px; font-weight: 400; }
 .ex-txt span { display: block; color: var(--muted); font-size: .82rem; line-height: 1.45; margin-top: 4px; }
 
-/* disegni (omino stilizzato, due pose che si alternano) */
-.ill { width: 100%; height: 100%; display: block; overflow: visible; }
-.ill .ground { stroke: currentColor; opacity: .22; stroke-width: 1.4; }
-.ill .l { fill: none; stroke: currentColor; stroke-width: 4.2; stroke-linecap: round; stroke-linejoin: round; }
-.ill .far .l, .ill .far.l { opacity: .42; }
-.ill .hd { fill: #0e0e11; stroke: currentColor; stroke-width: 3.6; }
-.ill .pa { animation: pa 2.6s steps(1, end) infinite; }
-.ill .pb { animation: pb 2.6s steps(1, end) infinite; }
-@keyframes pa { 0%, 49.9% { opacity: 1; } 50%, 100% { opacity: 0; } }
-@keyframes pb { 0%, 49.9% { opacity: 0; } 50%, 100% { opacity: 1; } }
-.ill.still .pb { display: none; }
-.ill.still .pa { animation: none; }
-@media (prefers-reduced-motion: reduce) { .ill .pa { animation: none; } .ill .pb { display: none; } }
-
-/* disegno nel timer del plank */
-.t-ill { display: none; width: min(46vw, 190px); height: min(30vw, 124px); color: var(--tc); margin: 10px 0 0; }
-#timer.has-ill .t-ill { display: block; }
-#timer.has-ill .dial { width: min(66vw, 270px, 31dvh); margin: 10px 0 8px; }
-#timer.has-ill .clock { font-size: clamp(2.6rem, 14vw, 4.4rem); }
 .phase-label.long { letter-spacing: .22em; text-indent: .22em; }
-@media (max-height: 640px) { #timer.has-ill .t-ill { height: 70px; width: 108px; } }

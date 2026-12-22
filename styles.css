@@ -241,3 +241,6 @@ p.max-formula { white-space: pre-line; }
 .clock { font-weight: 700; font-size: clamp(3.4rem, 22vw, 6.6rem); letter-spacing: -.02em; }
 .clock.long { font-size: clamp(2.8rem, 17.5vw, 5.2rem); }
 .clock.xlong { font-size: clamp(2.2rem, 13vw, 3.8rem); }
+.max-unit { width: 100%; justify-content: space-between; }
+.max-unit button { flex: 1; }
+.max-lbl[hidden] { display: none; }

@@ -1,7 +1,7 @@
 /* Service worker: l'app funziona offline dopo la prima apertura.
    Strategia: risponde subito dalla cache e aggiorna in background (stale-while-revalidate).
    Quando pubblichi una nuova versione, incrementa CACHE. */
-const CACHE = 'semmytimer-v18';
+const CACHE = 'semmytimer-v20';
 const ASSETS = [
   './',
   'index.html',
@@ -16,7 +16,7 @@ const ASSETS = [
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));   // 'reload': mai dalla cache HTTP (GitHub Pages la tiene 10 minuti)
 });
 
 self.addEventListener('activate', (e) => {
@@ -31,7 +31,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((cached) => {
-      const network = fetch(e.request)
+      const network = fetch(e.request, { cache: 'no-cache' })       // controlla sempre se il file è cambiato
         .then((res) => {
           if (res && res.ok && new URL(e.request.url).origin === location.origin) {
             const copy = res.clone();

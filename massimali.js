@@ -4,7 +4,7 @@
   const q = s => document.querySelector(s);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-  const SUGGESTED = ['Squat', 'Squat sumo', 'Stacco', 'Panca piana', 'Military press', 'Front squat', 'Muscle up', 'Trazioni zavorrate', 'Clean', 'Snatch', 'Thruster'];
+  const SUGGESTED = ['Squat', 'Squat sumo', 'Stacco', 'Panca piana', 'Military press', 'Front squat', 'Hip thrust', 'Muscle up', 'Trazioni zavorrate', 'Clean', 'Snatch', 'Thruster'];
 
   let data = load();
   function load() {
@@ -129,7 +129,7 @@
         <label class="max-lbl"><span id="mf-replbl">Ripetizioni</span><input id="mf-reps" type="number" inputmode="numeric" step="1" min="1" max="999" value="1"></label>
       </div>
       <label class="max-lbl">Data<input id="mf-date" type="date" value="${todayISO()}"></label>
-      <label class="max-lbl">Nota (facoltativa)<input id="mf-note" type="text" maxlength="80" placeholder="es. con cintura, fermo 2 secondi" autocomplete="off"></label>
+      <label class="max-lbl">Nota (facoltativa)<input id="mf-note" type="text" maxlength="80" placeholder="es. con elastico" autocomplete="off"></label>
       <div id="mf-prev" class="max-formula"></div>
       <button class="primary" id="mf-save">SALVA</button>
       <button class="secondary" id="mf-cancel">Annulla</button>`;

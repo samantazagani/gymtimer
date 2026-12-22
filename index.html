@@ -20,7 +20,10 @@
 <main id="setup" class="screen active">
   <header>
     <h1>SemmyTimer</h1>
-    <button id="btn-settings" class="icon-btn" aria-label="Impostazioni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5" fill="#0a0a0c"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5" fill="#0a0a0c"/></svg></button>
+    <div class="head-btns">
+      <button id="btn-maxes" class="icon-btn" aria-label="Massimali"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></button>
+      <button id="btn-settings" class="icon-btn" aria-label="Impostazioni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5" fill="#0a0a0c"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5" fill="#0a0a0c"/></svg></button>
+    </div>
   </header>
 
   <nav class="tabs" role="tablist">
@@ -117,6 +120,24 @@
   </div>
 </div>
 
+<!-- ================= MASSIMALI ================= -->
+<main id="maxes" class="screen">
+  <header>
+    <button id="max-back" class="icon-btn" aria-label="Indietro"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1>Massimali</h1>
+    <button id="max-add" class="icon-btn" aria-label="Aggiungi un massimale"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+  <p class="mode-desc">I tuoi massimali restano salvati solo su questo telefono: nessun account, nessuno li vede.</p>
+  <div id="max-list" class="max-list"></div>
+  <div class="max-tools">
+    <button id="max-export" class="secondary">Salva backup</button>
+    <button id="max-import" class="secondary">Ripristina backup</button>
+    <input id="max-file" type="file" accept=".json,application/json" hidden>
+  </div>
+</main>
+
+<div id="max-sheet" class="sheet" hidden><div id="max-sheet-card" class="sheet-card"></div></div>
+
 <!-- ================= IMPOSTAZIONI ================= -->
 <div id="settings" class="sheet" hidden>
   <div class="sheet-card">
@@ -154,5 +175,6 @@
 </div>
 
 <script src="app.js"></script>
+<script src="massimali.js"></script>
 </body>
 </html>

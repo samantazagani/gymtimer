@@ -1,12 +1,13 @@
 /* Service worker: l'app funziona offline dopo la prima apertura.
    Strategia: risponde subito dalla cache e aggiorna in background (stale-while-revalidate).
    Quando pubblichi una nuova versione, incrementa CACHE. */
-const CACHE = 'semmytimer-v16';
+const CACHE = 'semmytimer-v18';
 const ASSETS = [
   './',
   'index.html',
   'styles.css',
   'app.js',
+  'massimali.js',
   'manifest.webmanifest',
   'icons/icon-180.png',
   'icons/icon-192.png',

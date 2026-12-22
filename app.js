@@ -10,7 +10,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ---------------------------------------------------------------- config */
 
-const APP_VERSION = 16;           // tienila uguale al numero in sw.js (semmytimer-vN)
+const APP_VERSION = 18;           // tienila uguale al numero in sw.js (semmytimer-vN)
 const STORAGE_KEY = 'gymtimer.v1';
 
 const DEFAULTS = {
@@ -535,7 +535,10 @@ const ui = {
       : s.forTime ? (counting ? `Giri ${engine.laps.length}${engine.cfg.target > 0 ? '/' + engine.cfg.target : ''}` : s.capped ? `Cap ${fmtClock(s.dur)}` : 'Senza cap')
       : s.stopwatch ? `Giri ${engine.laps.length}` : '';
     $('#t-label').textContent = s.label;
-    $('#t-time').textContent = (s.forTime || s.stopwatch) ? fmtElapsed(engine.segMs / 1000) : fmtClock((s.dur * 1000 - engine.segMs) / 1000);
+    const clockTxt = (s.forTime || s.stopwatch) ? fmtElapsed(engine.segMs / 1000) : fmtClock((s.dur * 1000 - engine.segMs) / 1000);
+    $('#t-time').textContent = clockTxt;
+    $('#t-time').classList.toggle('long', clockTxt.length > 4);
+    $('#t-time').classList.toggle('xlong', clockTxt.length > 5);     // 10:00 e oltre: cifre un po' più piccole per stare nell'anello
 
     const n = engine.nextSeg();
     $('#t-next').textContent = n ? `Poi: ${n.label} ${Number.isFinite(n.dur) ? fmtClock(n.dur) : ''}`.trim()
@@ -669,6 +672,8 @@ window.addEventListener('popstate', () => {
     if (guardDepth() === 0) armBackGuard();             // (solo se la cronologia fosse già esaurita)
   } else if ($('#done').classList.contains('active')) {
     ui.show('setup');                                   // dalla schermata finale, indietro = home
+  } else if (window.__maxBack) {
+    window.__maxBack();                                 // massimali: chiude la finestra aperta o torna alla home
   }
 });
 $('#btn-continue').addEventListener('click', () => { closeConfirm(); armBackGuard(); });

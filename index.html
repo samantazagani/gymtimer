@@ -21,6 +21,7 @@
   <header>
     <h1>SemmyTimer</h1>
     <div class="head-btns">
+      <button id="btn-circ" class="icon-btn" aria-label="Circuiti"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1 1 2-2M3.5 12l1 1 2-2M3.5 18l1 1 2-2"/></svg></button>
       <button id="btn-maxes" class="icon-btn" aria-label="Massimali"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg></button>
       <button id="btn-settings" class="icon-btn" aria-label="Impostazioni"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><circle cx="9" cy="7" r="2.5" fill="#0a0a0c"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="15" cy="17" r="2.5" fill="#0a0a0c"/></svg></button>
     </div>
@@ -58,6 +59,7 @@
 
   <div class="center">
     <div id="t-label" class="phase-label">—</div>
+    <div id="t-ill" class="t-ill" aria-hidden="true"></div>
     <div class="dial">
       <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="ring-track" cx="50" cy="50" r="47" pathLength="100"/><circle id="t-ring" class="ring-fill" cx="50" cy="50" r="47" pathLength="100" stroke-dasharray="0 100"/></svg>
       <div id="t-time" class="clock">0:00</div>
@@ -138,6 +140,17 @@
 
 <div id="max-sheet" class="sheet" hidden><div id="max-sheet-card" class="sheet-card"></div></div>
 
+<!-- ================= CIRCUITI ================= -->
+<main id="circ" class="screen">
+  <header>
+    <button id="circ-back" class="icon-btn" aria-label="Indietro"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <h1 id="circ-title">Circuiti</h1>
+    <span class="head-spacer"></span>
+  </header>
+  <div id="circ-body" class="circ-body"></div>
+  <div id="circ-foot" class="circ-foot" hidden><button id="circ-start" class="primary big">AVVIA</button></div>
+</main>
+
 <!-- ================= IMPOSTAZIONI ================= -->
 <div id="settings" class="sheet" hidden>
   <div class="sheet-card">
@@ -159,7 +172,7 @@
     </label>
 
     <label class="row">
-      <span>Segnale a metà <small>(Tabata ed EMOM)</small></span>
+      <span>Segnale a metà <small>(Tabata, EMOM e Plank)</small></span>
       <input type="checkbox" id="s-mid">
     </label>
 
@@ -176,5 +189,6 @@
 
 <script src="app.js"></script>
 <script src="massimali.js"></script>
+<script src="circuiti.js"></script>
 </body>
 </html>

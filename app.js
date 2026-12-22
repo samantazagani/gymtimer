@@ -10,7 +10,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 /* ---------------------------------------------------------------- config */
 
-const APP_VERSION = 22;           // tienila uguale al numero in sw.js (semmytimer-vN)
+const APP_VERSION = 23;           // tienila uguale al numero in sw.js (semmytimer-vN)
 const STORAGE_KEY = 'gymtimer.v1';
 
 const DEFAULTS = {
@@ -20,6 +20,7 @@ const DEFAULTS = {
   amrap:  { prep: 10, minutes: 12 },
   fortime: { prep: 10, cap: 15, count: 'no', target: 0 },
   stopwatch: {},
+  plank:  { prep: 10, work: 30, rest: 10, laps: 1 },
   sound:  { on: true, volume: 0.8, countdown: true, mid: true, vibrate: true },
 };
 
@@ -47,9 +48,18 @@ const FIELDS = {
     { key: 'target', label: 'Giri previsti', min: 0, max: 50, step: 1, fmt: 'target', when: c => c.count === 'yes' },
   ],
   stopwatch: [],
+  plank: [
+    { key: 'prep', label: 'Preparazione', min: 0, max: 60, step: 5, fmt: 'time' },
+    { key: 'work', label: 'Lavoro',       min: 5, max: 300, step: 5, fmt: 'time' },
+    { key: 'rest', label: 'Recupero',     min: 0, max: 300, step: 5, fmt: 'time' },
+    { key: 'laps', label: 'Giri del circuito', min: 1, max: 5, step: 1, fmt: 'n' },
+  ],
 };
 
-const MODE_NAMES = { tabata: 'TABATA', emom: 'EMOM', amrap: 'AMRAP', fortime: 'FOR TIME', stopwatch: 'CRONOMETRO' };
+// circuito plank: nomi brevi per il timer (le spiegazioni e i disegni sono in circuiti.js)
+const PLANK_NAMES = ['Plank sui gomiti', 'Plank oscillato', 'Tocco avanti alt.', 'Gamba alzata alt.', 'Plank spider', 'Tocco spalla', 'Side plank dx', 'Side plank sx'];
+
+const MODE_NAMES = { tabata: 'TABATA', emom: 'EMOM', amrap: 'AMRAP', fortime: 'FOR TIME', stopwatch: 'CRONOMETRO', plank: 'PLANK' };
 const MODE_DESC = {
   tabata: 'Lavoro e recupero a intervalli fissi, per un numero di round. Classico: 20" lavoro / 10" recupero × 8.',
   emom:   'Every Minute On the Minute: a ogni scadenza parte un nuovo round. Quello che avanza è recupero. Con "Death by" i round vanno avanti senza fine finché ti fermi.',
@@ -68,6 +78,7 @@ function loadState() {
       amrap:  { ...DEFAULTS.amrap,  ...saved.amrap },
       fortime: { ...DEFAULTS.fortime, ...saved.fortime },
       stopwatch: {},
+      plank:  { ...DEFAULTS.plank,  ...saved.plank },
       sound:  { ...DEFAULTS.sound,  ...saved.sound },
     };
   } catch { return structuredClone(DEFAULTS); }
@@ -104,6 +115,12 @@ function buildSegments(mode, c) {
   } else if (mode === 'emom') {
     for (let i = 1; i <= c.rounds; i++) {
       segs.push({ type: 'work', dur: c.interval, label: 'VAI', round: i, rounds: c.rounds });
+    }
+  } else if (mode === 'plank') {
+    const total = PLANK_NAMES.length * c.laps;
+    for (let n = 1; n <= total; n++) {
+      segs.push({ type: 'work', dur: c.work, label: PLANK_NAMES[(n - 1) % PLANK_NAMES.length], round: n, rounds: total, ex: (n - 1) % PLANK_NAMES.length });
+      if (c.rest > 0 && n < total) segs.push({ type: 'rest', dur: c.rest, label: 'RECUPERO', round: n, rounds: total });
     }
   } else if (mode === 'amrap') {
     segs.push({ type: 'work', dur: c.minutes * 60, label: 'AMRAP', amrap: true });
@@ -312,7 +329,7 @@ const engine = {
       else if (s.type === 'rest') add(S, 'rest');
       if (Number.isFinite(dur)) {
         if (state.sound.countdown && dur > 3) [3, 2, 1].forEach(k => add(S + dur - k, 'tick'));
-        if (state.sound.mid && s.type === 'work' && (this.mode === 'tabata' || this.mode === 'emom') && dur >= 10) add(S + dur / 2, 'half');
+        if (state.sound.mid && s.type === 'work' && (this.mode === 'tabata' || this.mode === 'emom' || this.mode === 'plank') && dur >= 10) add(S + dur / 2, 'half');
         if (s.amrap) {
           if (dur >= 120) add(S + dur / 2, 'half');
           if (dur > 150) add(S + dur - 60, 'warn');
@@ -362,7 +379,7 @@ const engine = {
     if (state.sound.countdown && s.dur > 3 && remaining <= 3 && remaining >= 1 && remaining !== this.lastCount) {
       this.lastCount = remaining; cue('tick');
     }
-    if (state.sound.mid && s.type === 'work' && (this.mode === 'tabata' || this.mode === 'emom') && s.dur >= 10 && !this.flags.mid) {
+    if (state.sound.mid && s.type === 'work' && (this.mode === 'tabata' || this.mode === 'emom' || this.mode === 'plank') && s.dur >= 10 && !this.flags.mid) {
       const half = s.dur * 500;
       if (this.segMs >= half) { this.flags.mid = true; if (this.segMs < half + 1500) cue('half', 'Metà'); }
     }
@@ -459,7 +476,8 @@ const ui = {
     if (id === 'setup' && pendingReload) { location.reload(); return; }
     $$('.screen').forEach(el => el.classList.toggle('active', el.id === id));
     // togliamo dalla cronologia la voce aggiunta all'avvio, così "indietro" dalla home esce dall'app
-    if (id === 'setup') { const g = guardDepth(); if (g > 0) history.go(-g); }
+    if (id !== 'timer' && id !== 'done') { const g = guardDepth(); if (g > 0) history.go(-g); }
+    if (id === 'setup') ui.renderSetup();
   },
 
   renderSetup() {
@@ -529,12 +547,20 @@ const ui = {
     el.classList.toggle('paused', !engine.running);
 
     $('#t-mode').textContent = MODE_NAMES[engine.mode];
-    $('#t-round').textContent = s.rounds ? `Round ${s.round}/${s.rounds}`
+    $('#t-round').textContent = s.rounds ? `${engine.mode === 'plank' ? 'Esercizio' : 'Round'} ${s.round}/${s.rounds}`
       : s.amrap ? `Giri ${engine.laps.length}`
       : s.deathBy ? `${engine.cfg.interval === 60 ? 'Minuto' : 'Round'} ${s.round}`
       : s.forTime ? (counting ? `Giri ${engine.laps.length}${engine.cfg.target > 0 ? '/' + engine.cfg.target : ''}` : s.capped ? `Cap ${fmtClock(s.dur)}` : 'Senza cap')
       : s.stopwatch ? `Giri ${engine.laps.length}` : '';
     $('#t-label').textContent = s.label;
+    $('#t-label').classList.toggle('long', s.label.length > 11);
+    // circuito plank: disegno dell'esercizio in corso (o del prossimo, durante preparazione e recupero)
+    const exIdx = engine.mode === 'plank' ? (s.ex !== undefined ? s.ex : ((engine.segs.slice(engine.idx).find(x => x.ex !== undefined) || {}).ex)) : undefined;
+    el.classList.toggle('has-ill', exIdx !== undefined && !!window.__circIll);
+    if (exIdx !== undefined && window.__circIll) {
+      const ill = $('#t-ill');
+      if (ill.dataset.ex !== String(exIdx)) { ill.dataset.ex = String(exIdx); ill.innerHTML = window.__circIll('plank', exIdx); }
+    }
     const clockTxt = (s.forTime || s.stopwatch) ? fmtElapsed(engine.segMs / 1000) : fmtClock((s.dur * 1000 - engine.segMs) / 1000);
     $('#t-time').textContent = clockTxt;
     $('#t-time').classList.toggle('long', clockTxt.length > 4);
@@ -627,28 +653,31 @@ const ui = {
 
 /* ---------------------------------------------------------------- eventi */
 
-function startWorkout() {
+function startWorkout(mode) {
+  if (typeof mode !== 'string') mode = state.mode;
+  document.body.dataset.mode = mode;
   // una voce di cronologia in più: il tasto "indietro" del telefono chiede conferma invece di uscire
   armBackGuard();
   initAudio();           // dentro il gesto utente
   lockScreen();
   ui.show('timer');
-  engine.start(state.mode, state[state.mode]);
+  engine.start(mode, state[mode]);
   setupMediaSession();
   ui.renderTimer();
 }
 function exitWorkout() {
+  const back = engine.mode === 'plank' && window.__circReturn ? window.__circReturn() : 'setup';
   closeConfirm();
   engine.stop(); unlockScreen(); stopSilent();
-  ui.show('setup');
+  ui.show(back);
 }
 
 $$('.tabs button').forEach(b => b.addEventListener('click', () => {
   state.mode = b.dataset.mode; saveState(); ui.renderSetup();
 }));
-$('#btn-start').addEventListener('click', startWorkout);
-$('#btn-again').addEventListener('click', startWorkout);
-$('#btn-close').addEventListener('click', () => ui.show('setup'));
+$('#btn-start').addEventListener('click', () => startWorkout(state.mode));
+$('#btn-again').addEventListener('click', () => startWorkout(engine.mode));
+$('#btn-close').addEventListener('click', () => ui.show(engine.mode === 'plank' && window.__circReturn ? window.__circReturn() : 'setup'));
 $('#btn-exit').addEventListener('click', exitWorkout);
 
 $('#btn-pause').addEventListener('click', () => {
@@ -671,9 +700,11 @@ window.addEventListener('popstate', () => {
     openConfirm();                                      // primo "indietro": chiediamo conferma, il timer continua a girare
     if (guardDepth() === 0) armBackGuard();             // (solo se la cronologia fosse già esaurita)
   } else if ($('#done').classList.contains('active')) {
-    ui.show('setup');                                   // dalla schermata finale, indietro = home
-  } else if (window.__maxBack) {
-    window.__maxBack();                                 // massimali: chiude la finestra aperta o torna alla home
+    ui.show(engine.mode === 'plank' && window.__circReturn ? window.__circReturn() : 'setup');   // dalla schermata finale: home (o circuiti)
+  } else if (window.__maxBack && window.__maxBack()) {
+    /* massimali: chiusa la finestra aperta o tornati alla home */
+  } else if (window.__circBack) {
+    window.__circBack(history.state);                   // circuiti: elenco / dettaglio / home
   }
 });
 $('#btn-continue').addEventListener('click', () => { closeConfirm(); armBackGuard(); });

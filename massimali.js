@@ -21,7 +21,7 @@
   const todayISO = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const fmtDate = iso => {
     const d = new Date(iso + 'T12:00:00'); if (isNaN(d)) return iso;
-    const opt = { day: 'numeric', month: 'short' }; if (d.getFullYear() !== new Date().getFullYear()) opt.year = 'numeric';
+    const opt = { day: 'numeric', month: 'short', year: 'numeric' };
     return d.toLocaleDateString('it-IT', opt);
   };
   // massimale stimato: con più ripetizioni si usa la formula di Epley
